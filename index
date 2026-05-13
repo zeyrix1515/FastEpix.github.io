@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>FastEpix | Анархия 1.16.5</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #010001;
+            color: #ededed;
+            line-height: 1.5;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Основной фон: радиальный градиент с добавлением чёрного */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 20%, #0a0101 0%, #000000 100%);
+            z-index: -4;
+        }
+
+        /* Одна анимированная сетка (движется плавно) */
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(200, 40, 40, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(200, 40, 40, 0.1) 1px, transparent 1px);
+            background-size: 45px 45px;
+            pointer-events: none;
+            z-index: -3;
+            animation: gridShift 20s linear infinite;
+        }
+
+        @keyframes gridShift {
+            0% { background-position: 0 0; }
+            100% { background-position: 45px 45px; }
+        }
+
+        /* Неоновые размытые пятна (приглушённые, чтобы не перебивать чёрный) */
+        .neon-glow-bg {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .neon-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.4;
+            animation: floatNeon 18s infinite alternate ease-in-out;
+        }
+
+        .neon-blob:nth-child(1) {
+            width: 60%;
+            height: 60%;
+            background: #b11f1f;
+            top: -20%;
+            left: -15%;
+            animation-duration: 22s;
+            opacity: 0.3;
+        }
+        .neon-blob:nth-child(2) {
+            width: 50%;
+            height: 50%;
+            background: #e33535;
+            bottom: -15%;
+            right: -10%;
+            animation-duration: 25s;
+            animation-delay: -5s;
+            opacity: 0.25;
+        }
+        .neon-blob:nth-child(3) {
+            width: 45%;
+            height: 45%;
+            background: #ff4d4d;
+            top: 35%;
+            left: 20%;
+            animation-duration: 19s;
+            opacity: 0.2;
+            filter: blur(110px);
+        }
+
+        @keyframes floatNeon {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(4%, 6%) scale(1.2); }
+        }
+
+        /* Частицы (лёгкие, не отвлекают) */
+        .particles-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, #ff6a6a, #aa2222);
+            border-radius: 50%;
+            filter: blur(1.5px);
+            animation: particleRise 10s infinite linear;
+            opacity: 0;
+        }
+
+        @keyframes particleRise {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            15% { opacity: 0.7; }
+            85% { opacity: 0.5; }
+            100% { transform: translateY(-120vh) translateX(35px); opacity: 0; }
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 3rem;
+            position: relative;
+            z-index: 3;
+        }
+
+        /* Шапка */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            border-bottom: 2px solid rgba(220, 50, 50, 0.7);
+            padding-bottom: 1.2rem;
+        }
+
+        .logo {
+            font-size: 3.4rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ff5a5a, #aa2a2a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(255, 50, 50, 0.8);
+        }
+
+        /* Вкладки */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .tab-btn {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 80, 80, 0.7);
+            padding: 0.8rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fcd5d5;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.25s ease;
+            font-family: inherit;
+            letter-spacing: 0.5px;
+        }
+
+        .tab-btn.active {
+            background: #b11f1f;
+            border-color: #ff9090;
+            color: white;
+            box-shadow: 0 0 18px #e33535, 0 0 8px #ff5e5e inset;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: rgba(200, 50, 50, 0.8);
+            border-color: #ff7a7a;
+            transform: translateY(-2px);
+            box-shadow: 0 0 12px #ff4d4d;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeSlide 0.45s ease;
+        }
+
+        .tab-content.active-tab {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(12px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* Первая табличка: чёрная 70% прозрачности, свечение при ховере */
+        .black-card {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 2.2rem;
+            border: 1px solid rgba(255, 120, 120, 0.6);
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+        .black-card:hover {
+            box-shadow: 0 0 14px rgba(220, 50, 50, 0.5), 0 0 22px rgba(200, 30, 30, 0.3);
+            border-color: #ff8a8a;
+            transform: translateY(-2px);
+        }
+
+        /* Вторая табличка: описание (прозрачная) */
+        .transparent-card {
+            background: rgba(6, 6, 10, 0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            border: 1px solid rgba(230, 80, 80, 0.5);
+            padding: 1.8rem;
+            transition: all 0.3s;
+        }
+        .transparent-card:hover {
+            box-shadow: 0 0 12px rgba(210, 50, 50, 0.4);
+            border-color: #ff8a8a;
+        }
+
+        .server-title {
+            font-size: 2.6rem;
+            font-weight: 800;
+            color: #ff6363;
+            margin-bottom: 1.2rem;
+            letter-spacing: -0.5px;
+            text-shadow: 0 0 5px rgba(255, 0, 0, 0.4);
+        }
+
+        .info-row {
+            margin: 1rem 0;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            border-bottom: 1px dashed rgba(255, 100, 100, 0.4);
+            padding-bottom: 0.7rem;
+        }
+
+        .info-label {
+            font-weight: 700;
+            color: #ffb5b5;
+            min-width: 85px;
+        }
+
+        .info-value {
+            font-weight: 500;
+            word-break: break-all;
+        }
+
+        .ip-block {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.3rem;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 0.8rem 1.2rem;
+            border-radius: 60px;
+            border: 1px solid rgba(220, 70, 70, 0.7);
+        }
+
+        .ip-address {
+            font-family: monospace;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #ffe0e0;
+        }
+
+        .copy-btn {
+            background: #b11f1f;
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 0.6rem 1.5rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 10px black;
+        }
+        .copy-btn:hover {
+            background: #e33636;
+            transform: scale(1.02);
+            box-shadow: 0 0 10px #ff5e5e;
+        }
+
+        .desc-title {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #ff7a7a;
+            margin-bottom: 1rem;
+            border-left: 5px solid #e33535;
+            padding-left: 1rem;
+        }
+
+        .desc-text {
+            font-size: 1.05rem;
+            color: #f0f0f0;
+            line-height: 1.6;
+            margin-top: 1rem;
+        }
+
+        .home-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        /* Новости и разработчики */
+        .glass-card {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 1.8rem;
+            border: 1px solid rgba(220, 70, 70, 0.5);
+            padding: 1.8rem;
+            transition: 0.2s;
+        }
+        .glass-card:hover {
+            box-shadow: 0 0 12px rgba(220, 50, 50, 0.3);
+            border-color: #ff7a7a;
+        }
+
+        .news-item, .dev-card {
+            background: rgba(15, 5, 5, 0.7);
+            backdrop-filter: blur(5px);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #d64545;
+            transition: 0.2s;
+        }
+        .news-item:hover, .dev-card:hover {
+            background: rgba(30, 10, 10, 0.8);
+            box-shadow: 0 0 8px rgba(200, 50, 50, 0.3);
+        }
+        .news-date {
+            color: #ff9a9a;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+        .dev-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #e06565;
+        }
+        hr {
+            border-color: rgba(200, 60, 60, 0.5);
+            margin: 1rem 0;
+        }
+        footer {
+            margin-top: 4rem;
+            text-align: center;
+            opacity: 0.8;
+            font-size: 0.85rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(200, 60, 60, 0.5);
+        }
+        @media (max-width: 680px) {
+            .container { padding: 1rem 1rem 2rem; }
+            .server-title { font-size: 2rem; }
+            .info-row { font-size: 1rem; }
+            .ip-block { flex-direction: column; align-items: flex-start; }
+            .logo { font-size: 2.4rem; }
+            .tab-btn { padding: 0.5rem 1.2rem; font-size: 0.95rem; }
+        }
+        .toast-msg {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background: #1f0f0fe6;
+            backdrop-filter: blur(16px);
+            color: #ffcaca;
+            padding: 0.8rem 1.8rem;
+            border-radius: 60px;
+            font-weight: 500;
+            border: 1px solid #ff6e6e;
+            z-index: 1100;
+            opacity: 0;
+            transition: 0.2s;
+            pointer-events: none;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            box-shadow: 0 0 8px rgba(255, 50, 50, 0.3);
+        }
+        .toast-msg.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="neon-glow-bg">
+    <div class="neon-blob"></div>
+    <div class="neon-blob"></div>
+    <div class="neon-blob"></div>
+</div>
+<div class="particles-container" id="particlesContainer"></div>
+
+<div class="container">
+    <div class="header">
+        <div class="logo">FastEpix</div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="home">Главная</button>
+        <button class="tab-btn" data-tab="news">Новости FastEpix</button>
+        <button class="tab-btn" data-tab="devs">О разработчиках</button>
+    </div>
+
+    <!-- ГЛАВНАЯ -->
+    <div id="home" class="tab-content active-tab">
+        <div class="home-grid">
+            <div class="black-card">
+                <div class="server-title">FastEpix</div>
+                <div class="info-row">
+                    <span class="info-label">Режим:</span>
+                    <span class="info-value">Анархия (без вайпов)</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Версия:</span>
+                    <span class="info-value">1.16.5</span>
+                </div>
+                <div class="ip-block">
+                    <span class="ip-address" id="serverIp">MrSiktyyy.aternos.me</span>
+                    <button class="copy-btn" id="copyIpBtn">Копировать IP</button>
+                </div>
+            </div>
+
+            <div class="transparent-card">
+                <div class="desc-title">Описание сервера FastEpix</div>
+                <div class="desc-text">
+                    FastEpix — очень интересный сервер со своей атмосферой, здесь люди находят новых друзей. 
+                    У сервера богатая история с 2024 года, он был на грани отмены, но команда друзей его сохранила. 
+                    FastEpix — это не только про майнкрафт, это целая история про компанию друзей, создавших этот замечательный проект.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- НОВОСТИ -->
+    <div id="news" class="tab-content">
+        <div class="glass-card">
+            <h2 style="color: #ff6a6a; margin-bottom: 1.5rem;">Лента новостей FastEpix</h2>
+            <div class="news-item">
+                <div class="news-date">15 марта 2025</div>
+                <h3>Апдейт системы защиты</h3>
+                <p>Добавлен новый анти-чит + улучшенная совместимость с 1.16.5. Анархия становится честнее!</p>
+            </div>
+            <div class="news-item">
+                <div class="news-date">28 февраля 2025</div>
+                <h3>Ивент «День Феникса»</h3>
+                <p>Грандиозный PvP-ивент с редкими призами. Поздравляем победителей! Следующий ивент анонсируется.</p>
+            </div>
+            <div class="news-item">
+                <div class="news-date">10 января 2025</div>
+                <h3>FastEpix — 1 год!</h3>
+                <p>Сервер отметил первый день рождения. Спасибо всем игрокам, кто был с нами. Новые рекорды впереди.</p>
+            </div>
+            <div class="news-item">
+                <div class="news-date">5 декабря 2024</div>
+                <h3>Технические работы завершены</h3>
+                <p>Обновлено ядро, повышена стабильность сервера. Анархия стала ещё плавнее.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- РАЗРАБОТЧИКИ -->
+    <div id="devs" class="tab-content">
+        <div class="glass-card">
+            <h2 style="color: #ff6a6a; margin-bottom: 1rem;">Команда создателей FastEpix</h2>
+            <div class="dev-card">
+                <div class="dev-name">MrSiktyyy</div>
+                <p>Основатель и главный разработчик. Придумал концепцию анархии с душой и запустил проект в 2024 году. Вдохновитель сообщества.</p>
+            </div>
+            <div class="dev-card">
+                <div class="dev-name">X_Slayer_Pro</div>
+                <p>Технический администратор, плагины, защита от дюпов, оптимизация. Сервер работает без лагов 24/7.</p>
+            </div>
+            <div class="dev-card">
+                <div class="dev-name">RedPhoenix</div>
+                <p>Главный билдер и ивент-менеджер. Уникальные спавны, PvP-арены, запоминающиеся ивенты.</p>
+            </div>
+            <div class="dev-card">
+                <div class="dev-name">DarkNexus</div>
+                <p>Мастер по модам и ресурспакам. Тестирование механик и атмосфера сервера — его заслуга.</p>
+            </div>
+            <hr>
+            <p style="margin-top: 1rem; font-style: italic;">«FastEpix — это не просто сервер, это семья, которая прошла через кризисы и смогла выжить. Мы любим наше комьюнити!»</p>
+        </div>
+    </div>
+
+    <footer>
+        FastEpix © 2024-2026
+    </footer>
+</div>
+
+<div class="toast-msg" id="toastMsg">IP скопирован</div>
+
+<script>
+    // Вкладки
+    const tabsBtns = document.querySelectorAll('.tab-btn');
+    const contents = {
+        home: document.getElementById('home'),
+        news: document.getElementById('news'),
+        devs: document.getElementById('devs')
+    };
+    function activateTab(tabId) {
+        Object.values(contents).forEach(c => c?.classList.remove('active-tab'));
+        if (contents[tabId]) contents[tabId].classList.add('active-tab');
+        tabsBtns.forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.getAttribute('data-tab') === tabId) btn.classList.add('active');
+        });
+    }
+    tabsBtns.forEach(btn => btn.addEventListener('click', () => {
+        const tabId = btn.getAttribute('data-tab');
+        if (tabId && contents[tabId]) activateTab(tabId);
+    }));
+    activateTab('home');
+
+    // Копирование IP
+    const ipAddress = "MrSiktyyy.aternos.me";
+    const copyBtn = document.getElementById('copyIpBtn');
+    const toast = document.getElementById('toastMsg');
+    let toastTimeout;
+    function showToast(msg) {
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toast.textContent = msg || "IP скопирован";
+        toast.classList.add('show');
+        toastTimeout = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+    async function copyIpToClipboard() {
+        try {
+            await navigator.clipboard.writeText(ipAddress);
+            showToast("✅ IP скопирован: " + ipAddress);
+        } catch {
+            const ta = document.createElement('textarea');
+            ta.value = ipAddress;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast("📋 IP скопирован");
+        }
+    }
+    copyBtn.addEventListener('click', copyIpToClipboard);
+
+    // Частицы
+    function generateParticles() {
+        const container = document.getElementById('particlesContainer');
+        if (!container) return;
+        container.innerHTML = '';
+        for (let i = 0; i < 170; i++) {
+            const p = document.createElement('div');
+            p.classList.add('particle');
+            const size = Math.random() * 4 + 1.2;
+            p.style.width = `${size}px`;
+            p.style.height = `${size}px`;
+            p.style.left = `${Math.random() * 100}%`;
+            p.style.bottom = `-20px`;
+            p.style.animationDelay = `${Math.random() * 15}s`;
+            p.style.animationDuration = `${7 + Math.random() * 14}s`;
+            p.style.opacity = Math.random() * 0.7 + 0.2;
+            container.appendChild(p);
+        }
+    }
+    generateParticles();
+</script>
+</body>
+</html>
